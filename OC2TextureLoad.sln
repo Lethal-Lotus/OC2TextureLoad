@@ -1,0 +1,24 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.5.2.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OC2TextureLoad", "OC2TextureLoad.csproj", "{E756BBBD-CD34-FD74-E1E2-2DC98508D79B}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{E756BBBD-CD34-FD74-E1E2-2DC98508D79B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E756BBBD-CD34-FD74-E1E2-2DC98508D79B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E756BBBD-CD34-FD74-E1E2-2DC98508D79B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E756BBBD-CD34-FD74-E1E2-2DC98508D79B}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {B3BBF658-0638-44E7-A5D3-B3C2D7D8B5EF}
+	EndGlobalSection
+EndGlobal
