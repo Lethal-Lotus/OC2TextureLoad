@@ -12,7 +12,10 @@ namespace OC2TextureLoad
     public class TexturePlugin : BaseUnityPlugin
     {
         private static ManualLogSource logger;
+
         private static Texture2D counterTexture;
+        private static Texture2D crateTexture;
+
         private static bool replacementReady = false;
 
         private void Awake()
@@ -38,44 +41,74 @@ namespace OC2TextureLoad
 
         private void LoadTextureDirect()
         {
+            counterTexture = LoadTextureFromFile(
+                "Countertop",
+                "t_Test.png",
+                "CustomCounterTexture"
+            );
+
+            crateTexture = LoadTextureFromFile(
+                "Crate",
+                "t_Test.png",
+                "CustomCrateTexture"
+            );
+
+            replacementReady = counterTexture != null && crateTexture != null;
+
+            if (replacementReady)
+                logger.LogInfo("All textures loaded successfully.");
+            else
+                logger.LogWarning("One or more textures failed to load.");
+        }
+
+        private Texture2D LoadTextureFromFile(string folderName, string fileName, string textureName)
+        {
             string texPath = Path.Combine(Paths.PluginPath, "OC2TextureLoad");
             texPath = Path.Combine(texPath, "Resources");
-            texPath = Path.Combine(texPath, "Countertop");
-            texPath = Path.Combine(texPath, "t_Test.png");
+            texPath = Path.Combine(texPath, folderName);
+            texPath = Path.Combine(texPath, fileName);
 
             logger.LogInfo("Looking for texture at: " + texPath);
 
             if (!File.Exists(texPath))
             {
-                logger.LogError("Texture file missing!");
-                return;
+                logger.LogError("Texture file missing: " + texPath);
+                return null;
             }
 
             try
             {
                 byte[] data = File.ReadAllBytes(texPath);
 
-                counterTexture = new Texture2D(2, 2);
-                bool loaded = counterTexture.LoadImage(data);
+                Texture2D texture = new Texture2D(2, 2);
+                bool loaded = texture.LoadImage(data);
 
                 if (!loaded)
                 {
-                    logger.LogError("Texture2D.LoadImage failed.");
-                    return;
+                    logger.LogError("Texture2D.LoadImage failed for: " + fileName);
+                    return null;
                 }
 
-                counterTexture.name = "CustomCounterTexture";
-                counterTexture.filterMode = FilterMode.Bilinear;
-                counterTexture.wrapMode = TextureWrapMode.Repeat;
-                counterTexture.Apply(true);
+                texture.name = textureName;
+                texture.filterMode = FilterMode.Bilinear;
+                texture.wrapMode = TextureWrapMode.Repeat;
+                texture.Apply(true);
 
-                replacementReady = true;
+                logger.LogInfo(
+                    "Texture loaded successfully: " +
+                    textureName +
+                    " " +
+                    texture.width +
+                    "x" +
+                    texture.height
+                );
 
-                logger.LogInfo("Texture loaded successfully: " + counterTexture.width + "x" + counterTexture.height);
+                return texture;
             }
             catch (Exception ex)
             {
-                logger.LogError("Exception while loading texture: " + ex);
+                logger.LogError("Exception while loading texture " + fileName + ": " + ex);
+                return null;
             }
         }
 
@@ -98,6 +131,7 @@ namespace OC2TextureLoad
             }
 
             ReplaceCountertopTextures();
+            ReplaceCrateTextures();
         }
 
         private void Update()
@@ -105,7 +139,9 @@ namespace OC2TextureLoad
             if (Input.GetKeyDown(KeyCode.F5))
             {
                 logger.LogInfo("Manual texture replacement triggered.");
+
                 ReplaceCountertopTextures();
+                ReplaceCrateTextures();
             }
         }
 
@@ -130,7 +166,6 @@ namespace OC2TextureLoad
                 if (rend == null)
                     continue;
 
-                // Prevent re-replacing already modified materials
                 if (rend.sharedMaterial != null &&
                     rend.sharedMaterial.name.Contains("_CustomMaterial"))
                     continue;
@@ -138,16 +173,7 @@ namespace OC2TextureLoad
                 Material newMat = new Material(rend.sharedMaterial);
                 newMat.name = go.name + "_CustomMaterial";
 
-                if (newMat.HasProperty("_MainTex"))
-                    newMat.SetTexture("_MainTex", counterTexture);
-
-                if (newMat.HasProperty("_BaseMap"))
-                    newMat.SetTexture("_BaseMap", counterTexture);
-
-                if (newMat.HasProperty("_DiffuseMap"))
-                    newMat.SetTexture("_DiffuseMap", counterTexture);
-
-                newMat.mainTexture = counterTexture;
+                ApplyTextureToMaterial(newMat, counterTexture);
 
                 rend.sharedMaterial = newMat;
 
@@ -173,6 +199,79 @@ namespace OC2TextureLoad
             }
 
             return null;
+        }
+
+        private static void ReplaceCrateTextures()
+        {
+            int replaced = 0;
+
+            foreach (GameObject go in Resources.FindObjectsOfTypeAll<GameObject>())
+            {
+                string lowerName = go.name.ToLower();
+
+                bool isCrate =
+                    lowerName.Contains("crate");
+
+                if (!isCrate)
+                    continue;
+
+                Renderer rend = FindCrateRenderer(go);
+
+                if (rend == null)
+                    continue;
+
+                if (rend.sharedMaterial != null &&
+                    rend.sharedMaterial.name.Contains("_CustomMaterial"))
+                    continue;
+
+                Material newMat = new Material(rend.sharedMaterial);
+                newMat.name = go.name + "_CustomMaterial";
+
+                ApplyTextureToMaterial(newMat, crateTexture);
+
+                rend.sharedMaterial = newMat;
+
+                replaced++;
+            }
+
+            logger.LogInfo("Crates updated: " + replaced);
+        }
+
+        private static Renderer FindCrateRenderer(GameObject go)
+        {
+            Renderer[] renderers = go.GetComponentsInChildren<Renderer>(true);
+
+            foreach (Renderer r in renderers)
+            {
+                if (r.sharedMaterial == null)
+                    continue;
+
+                string matName = r.sharedMaterial.name.ToLower();
+
+                logger.LogInfo("CRATE OBJECT: " + go.name);
+                logger.LogInfo("CRATE MATERIAL: " + matName);
+
+                return r;
+            }
+
+            return null;
+        }
+
+        private static void ApplyTextureToMaterial(Material mat, Texture2D texture)
+        {
+            if (mat == null || texture == null)
+                return;
+
+            if (mat.HasProperty("_MainTex"))
+                mat.SetTexture("_MainTex", texture);
+
+            if (mat.HasProperty("_BaseMap"))
+                mat.SetTexture("_BaseMap", texture);
+
+            if (mat.HasProperty("_DiffuseMap"))
+                mat.SetTexture("_DiffuseMap", texture);
+
+            mat.mainTexture = texture;
         }
     }
 }
