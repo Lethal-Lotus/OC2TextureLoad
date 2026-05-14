@@ -17,6 +17,7 @@ namespace OC2TextureLoad
         private static Texture2D crateTexture;
         private static Texture2D dishReturnTexture;
         private static Texture2D floorTexture;
+        private static Texture2D ovenTexture;
 
         private static bool replacementReady = false;
 
@@ -67,11 +68,18 @@ namespace OC2TextureLoad
                 "CustomFloorTexture"
             );
 
+            ovenTexture = LoadTextureFromFile(
+                "Oven",
+                "t_Test.png",
+                "CustomOvenTexture"
+            );
+
             replacementReady =
                 counterTexture != null &&
                 crateTexture != null &&
                 dishReturnTexture != null &&
-                floorTexture != null;
+                floorTexture != null &&
+                ovenTexture != null;
 
             if (replacementReady)
                 logger.LogInfo("All textures loaded successfully.");
@@ -152,6 +160,7 @@ namespace OC2TextureLoad
             ReplaceCrateTextures();
             ReplaceDishReturnTextures();
             ReplaceFloorTextures();
+            ReplaceOvenTextures();
         }
 
         private void Update()
@@ -164,6 +173,7 @@ namespace OC2TextureLoad
                 ReplaceCrateTextures();
                 ReplaceDishReturnTextures();
                 ReplaceFloorTextures();
+                ReplaceOvenTextures();
             }
         }
 
@@ -268,11 +278,6 @@ namespace OC2TextureLoad
                 if (r.sharedMaterial == null)
                     continue;
 
-                string matName = r.sharedMaterial.name.ToLower();
-
-                logger.LogInfo("CRATE OBJECT: " + go.name);
-                logger.LogInfo("CRATE MATERIAL: " + matName);
-
                 return r;
             }
 
@@ -294,8 +299,6 @@ namespace OC2TextureLoad
                 if (!isDishReturn)
                     continue;
 
-                logger.LogInfo("DISH RETURN OBJECT FOUND: " + go.name);
-
                 Renderer[] renderers = go.GetComponentsInChildren<Renderer>(true);
 
                 foreach (Renderer rend in renderers)
@@ -303,7 +306,8 @@ namespace OC2TextureLoad
                     if (rend.sharedMaterial == null)
                         continue;
 
-                    logger.LogInfo("DISH RETURN MATERIAL: " + rend.sharedMaterial.name);
+                    if (rend.sharedMaterial.name.Contains("_CustomMaterial"))
+                        continue;
 
                     Material newMat = new Material(rend.sharedMaterial);
                     newMat.name = go.name + "_CustomMaterial";
@@ -334,9 +338,6 @@ namespace OC2TextureLoad
 
                     string matName = rend.sharedMaterial.name.ToLower();
 
-                    logger.LogInfo("FLOOR CHECK OBJECT: " + go.name);
-                    logger.LogInfo("FLOOR CHECK MATERIAL: " + matName);
-
                     bool isTargetFloor =
                         matName.Contains("mat_city_path_02");
 
@@ -345,8 +346,6 @@ namespace OC2TextureLoad
 
                     if (rend.sharedMaterial.name.Contains("_CustomMaterial"))
                         continue;
-
-                    logger.LogInfo("MATCHED FLOOR MATERIAL: " + matName);
 
                     Material newMat = new Material(rend.sharedMaterial);
                     newMat.name = go.name + "_CustomMaterial";
@@ -360,6 +359,44 @@ namespace OC2TextureLoad
             }
 
             logger.LogInfo("Floors updated: " + replaced);
+        }
+
+        private static void ReplaceOvenTextures()
+        {
+            int replaced = 0;
+
+            foreach (GameObject go in Resources.FindObjectsOfTypeAll<GameObject>())
+            {
+                Renderer[] renderers = go.GetComponentsInChildren<Renderer>(true);
+
+                foreach (Renderer rend in renderers)
+                {
+                    if (rend.sharedMaterial == null)
+                        continue;
+
+                    string matName = rend.sharedMaterial.name.ToLower();
+
+                    bool isTargetOven =
+                        matName.Contains("mat_city_oven_01");
+
+                    if (!isTargetOven)
+                        continue;
+
+                    if (rend.sharedMaterial.name.Contains("_CustomMaterial"))
+                        continue;
+
+                    Material newMat = new Material(rend.sharedMaterial);
+                    newMat.name = go.name + "_CustomMaterial";
+
+                    ApplyTextureToMaterial(newMat, ovenTexture);
+
+                    rend.sharedMaterial = newMat;
+
+                    replaced++;
+                }
+            }
+
+            logger.LogInfo("Ovens updated: " + replaced);
         }
 
         private static void ApplyTextureToMaterial(Material mat, Texture2D texture)
