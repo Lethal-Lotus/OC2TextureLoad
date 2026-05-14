@@ -338,7 +338,7 @@ namespace OC2TextureLoad
                     logger.LogInfo("FLOOR CHECK MATERIAL: " + matName);
 
                     bool isTargetFloor =
-                        matName.Contains("mat_city_path_01");
+                        matName.Contains("mat_city_path_02");
 
                     if (!isTargetFloor)
                         continue;
