@@ -15,6 +15,8 @@ namespace OC2TextureLoad
 
         private static Texture2D counterTexture;
         private static Texture2D crateTexture;
+        private static Texture2D dishReturnTexture;
+        private static Texture2D floorTexture;
 
         private static bool replacementReady = false;
 
@@ -53,7 +55,23 @@ namespace OC2TextureLoad
                 "CustomCrateTexture"
             );
 
-            replacementReady = counterTexture != null && crateTexture != null;
+            dishReturnTexture = LoadTextureFromFile(
+                "Dish_Return",
+                "t_Test.png",
+                "CustomDishReturnTexture"
+            );
+
+            floorTexture = LoadTextureFromFile(
+                "Floor",
+                "t_Test.png",
+                "CustomFloorTexture"
+            );
+
+            replacementReady =
+                counterTexture != null &&
+                crateTexture != null &&
+                dishReturnTexture != null &&
+                floorTexture != null;
 
             if (replacementReady)
                 logger.LogInfo("All textures loaded successfully.");
@@ -132,6 +150,8 @@ namespace OC2TextureLoad
 
             ReplaceCountertopTextures();
             ReplaceCrateTextures();
+            ReplaceDishReturnTextures();
+            ReplaceFloorTextures();
         }
 
         private void Update()
@@ -142,6 +162,8 @@ namespace OC2TextureLoad
 
                 ReplaceCountertopTextures();
                 ReplaceCrateTextures();
+                ReplaceDishReturnTextures();
+                ReplaceFloorTextures();
             }
         }
 
@@ -255,6 +277,85 @@ namespace OC2TextureLoad
             }
 
             return null;
+        }
+
+        private static void ReplaceDishReturnTextures()
+        {
+            int replaced = 0;
+
+            foreach (GameObject go in Resources.FindObjectsOfTypeAll<GameObject>())
+            {
+                string lowerName = go.name.ToLower();
+
+                bool isDishReturn =
+                    lowerName.Contains("dish") ||
+                    lowerName.Contains("plate_return");
+
+                if (!isDishReturn)
+                    continue;
+
+                logger.LogInfo("DISH RETURN OBJECT FOUND: " + go.name);
+
+                Renderer[] renderers = go.GetComponentsInChildren<Renderer>(true);
+
+                foreach (Renderer rend in renderers)
+                {
+                    if (rend.sharedMaterial == null)
+                        continue;
+
+                    logger.LogInfo("DISH RETURN MATERIAL: " + rend.sharedMaterial.name);
+
+                    Material newMat = new Material(rend.sharedMaterial);
+                    newMat.name = go.name + "_CustomMaterial";
+
+                    ApplyTextureToMaterial(newMat, dishReturnTexture);
+
+                    rend.sharedMaterial = newMat;
+
+                    replaced++;
+                }
+            }
+
+            logger.LogInfo("Dish returns updated: " + replaced);
+        }
+
+        private static void ReplaceFloorTextures()
+        {
+            int replaced = 0;
+
+            foreach (GameObject go in Resources.FindObjectsOfTypeAll<GameObject>())
+            {
+                string lowerName = go.name.ToLower();
+
+                bool isFloor =
+                    lowerName.Contains("mat_city_path_01");
+
+                if (!isFloor)
+                    continue;
+
+                logger.LogInfo("FLOOR OBJECT FOUND: " + go.name);
+
+                Renderer[] renderers = go.GetComponentsInChildren<Renderer>(true);
+
+                foreach (Renderer rend in renderers)
+                {
+                    if (rend.sharedMaterial == null)
+                        continue;
+
+                    logger.LogInfo("FLOOR MATERIAL: " + rend.sharedMaterial.name);
+
+                    Material newMat = new Material(rend.sharedMaterial);
+                    newMat.name = go.name + "_CustomMaterial";
+
+                    ApplyTextureToMaterial(newMat, floorTexture);
+
+                    rend.sharedMaterial = newMat;
+
+                    replaced++;
+                }
+            }
+
+            logger.LogInfo("Floors updated: " + replaced);
         }
 
         private static void ApplyTextureToMaterial(Material mat, Texture2D texture)
