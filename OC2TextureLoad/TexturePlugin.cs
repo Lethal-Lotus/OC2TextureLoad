@@ -377,7 +377,7 @@ namespace OC2TextureLoad
                     string matName = rend.sharedMaterial.name.ToLower();
 
                     bool isTargetOven =
-                        matName.Contains("mat_city_oven_01");
+                        matName.Contains("oven");
 
                     if (!isTargetOven)
                         continue;
