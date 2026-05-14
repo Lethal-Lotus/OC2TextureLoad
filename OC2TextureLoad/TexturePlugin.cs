@@ -325,16 +325,6 @@ namespace OC2TextureLoad
 
             foreach (GameObject go in Resources.FindObjectsOfTypeAll<GameObject>())
             {
-                string lowerName = go.name.ToLower();
-
-                bool isFloor =
-                    lowerName.Contains("mat_city_path_01");
-
-                if (!isFloor)
-                    continue;
-
-                logger.LogInfo("FLOOR OBJECT FOUND: " + go.name);
-
                 Renderer[] renderers = go.GetComponentsInChildren<Renderer>(true);
 
                 foreach (Renderer rend in renderers)
@@ -342,7 +332,21 @@ namespace OC2TextureLoad
                     if (rend.sharedMaterial == null)
                         continue;
 
-                    logger.LogInfo("FLOOR MATERIAL: " + rend.sharedMaterial.name);
+                    string matName = rend.sharedMaterial.name.ToLower();
+
+                    logger.LogInfo("FLOOR CHECK OBJECT: " + go.name);
+                    logger.LogInfo("FLOOR CHECK MATERIAL: " + matName);
+
+                    bool isTargetFloor =
+                        matName.Contains("mat_city_path_01");
+
+                    if (!isTargetFloor)
+                        continue;
+
+                    if (rend.sharedMaterial.name.Contains("_CustomMaterial"))
+                        continue;
+
+                    logger.LogInfo("MATCHED FLOOR MATERIAL: " + matName);
 
                     Material newMat = new Material(rend.sharedMaterial);
                     newMat.name = go.name + "_CustomMaterial";
