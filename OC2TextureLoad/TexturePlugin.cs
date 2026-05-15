@@ -68,7 +68,10 @@ namespace OC2TextureLoad
 
         private Texture2D LoadTextureFromFile(string folderName, string fileName, string textureName)
         {
-            string texPath = Path.Combine(Paths.PluginPath, "OC2TextureLoad", "Resources", folderName, fileName);
+            string texPath = Path.Combine(Paths.PluginPath, "OC2TextureLoad");
+            texPath = Path.Combine(texPath, "Resources");
+            texPath = Path.Combine(texPath, folderName);
+            texPath = Path.Combine(texPath, fileName);
 
             logger.LogInfo("Looking for texture at: " + texPath);
 
@@ -137,7 +140,9 @@ namespace OC2TextureLoad
         {
             if (Input.GetKeyDown(KeyCode.F5))
             {
-                logger.LogInfo("Manual texture replacement triggered.");
+                logger.LogInfo("Manual texture reload triggered.");
+
+                LoadTextureDirect();
 
                 ReplaceCountertopTextures();
                 ReplaceCrateTextures();
