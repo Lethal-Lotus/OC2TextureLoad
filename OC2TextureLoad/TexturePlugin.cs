@@ -19,6 +19,10 @@ namespace OC2TextureLoad
         private static Texture2D floorTexture;
         private static Texture2D ovenTexture;
         private static Texture2D sinkTexture;
+        private static Texture2D burnerTexture;
+        private static Texture2D deepFryerTexture;
+        private static Texture2D binTexture;
+        private static Texture2D mixerTopTexture;
 
         private static bool replacementReady = false;
 
@@ -51,6 +55,10 @@ namespace OC2TextureLoad
             floorTexture = LoadTextureFromFile("Floor", "t_Test.png", "CustomFloorTexture");
             ovenTexture = LoadTextureFromFile("Oven", "t_Test.png", "CustomOvenTexture");
             sinkTexture = LoadTextureFromFile("Sink", "t_Test.png", "CustomSinkTexture");
+            burnerTexture = LoadTextureFromFile("Burner", "t_Test.png", "CustomBurnerTexture");
+            deepFryerTexture = LoadTextureFromFile("DeepFryer", "t_Test.png", "CustomDeepFryerTexture");
+            binTexture = LoadTextureFromFile("Bin", "t_Test.png", "CustomBinTexture");
+            mixerTopTexture = LoadTextureFromFile("MixerTop", "t_Test.png", "CustomMixerTopTexture");
 
             replacementReady =
                 counterTexture != null &&
@@ -58,7 +66,11 @@ namespace OC2TextureLoad
                 dishReturnTexture != null &&
                 floorTexture != null &&
                 ovenTexture != null &&
-                sinkTexture != null;
+                sinkTexture != null &&
+                burnerTexture != null &&
+                deepFryerTexture != null &&
+                binTexture != null &&
+                mixerTopTexture != null;
 
             if (replacementReady)
                 logger.LogInfo("All textures loaded successfully.");
@@ -134,6 +146,10 @@ namespace OC2TextureLoad
             ReplaceFloorTextures();
             ReplaceOvenTextures();
             ReplaceSinkTextures();
+            ReplaceBurnerTextures();
+            ReplaceDeepFryerTextures();
+            ReplaceBinTextures();
+            ReplaceMixerTopTextures();
         }
 
         private void Update()
@@ -150,143 +166,27 @@ namespace OC2TextureLoad
                 ReplaceFloorTextures();
                 ReplaceOvenTextures();
                 ReplaceSinkTextures();
+                ReplaceBurnerTextures();
+                ReplaceDeepFryerTextures();
+                ReplaceBinTextures();
+                ReplaceMixerTopTextures();
+
             }
         }
 
         private static void ReplaceCountertopTextures()
         {
-            int replaced = 0;
-
-            foreach (GameObject go in Resources.FindObjectsOfTypeAll<GameObject>())
-            {
-                string lowerName = go.name.ToLower();
-
-                bool isRegularCounter =
-                    lowerName.Contains("countertop_01_standard_wood") ||
-                    lowerName.Contains("countertop_01_standard_wood_corner") ||
-                    lowerName.Contains("countertop_01_chopping_board_wood_no_edge");
-
-                if (!isRegularCounter)
-                    continue;
-
-                Renderer rend = FindCountertopRenderer(go);
-
-                if (rend == null)
-                    continue;
-
-                if (rend.sharedMaterial != null && rend.sharedMaterial.name.Contains("_CustomMaterial"))
-                    continue;
-
-                Material newMat = new Material(rend.sharedMaterial);
-                newMat.name = go.name + "_CustomMaterial";
-
-                ApplyTextureToMaterial(newMat, counterTexture);
-
-                rend.sharedMaterial = newMat;
-                replaced++;
-            }
-
-            logger.LogInfo("Countertops updated: " + replaced);
-        }
-
-        private static Renderer FindCountertopRenderer(GameObject go)
-        {
-            Renderer[] renderers = go.GetComponentsInChildren<Renderer>(true);
-
-            foreach (Renderer r in renderers)
-            {
-                if (r.sharedMaterial == null)
-                    continue;
-
-                string matName = r.sharedMaterial.name.ToLower();
-
-                if (matName.Contains("mat_sk_countertop_wood"))
-                    return r;
-            }
-
-            return null;
+            ReplaceByMaterialName("countertop_wood", counterTexture, "Countertops");
         }
 
         private static void ReplaceCrateTextures()
         {
-            int replaced = 0;
-
-            foreach (GameObject go in Resources.FindObjectsOfTypeAll<GameObject>())
-            {
-                string lowerName = go.name.ToLower();
-
-                if (!lowerName.Contains("crate"))
-                    continue;
-
-                Renderer rend = FindCrateRenderer(go);
-
-                if (rend == null)
-                    continue;
-
-                if (rend.sharedMaterial != null && rend.sharedMaterial.name.Contains("_CustomMaterial"))
-                    continue;
-
-                Material newMat = new Material(rend.sharedMaterial);
-                newMat.name = go.name + "_CustomMaterial";
-
-                ApplyTextureToMaterial(newMat, crateTexture);
-
-                rend.sharedMaterial = newMat;
-                replaced++;
-            }
-
-            logger.LogInfo("Crates updated: " + replaced);
-        }
-
-        private static Renderer FindCrateRenderer(GameObject go)
-        {
-            Renderer[] renderers = go.GetComponentsInChildren<Renderer>(true);
-
-            foreach (Renderer r in renderers)
-            {
-                if (r.sharedMaterial != null)
-                    return r;
-            }
-
-            return null;
+            ReplaceByMaterialName("crate", crateTexture, "Crates");
         }
 
         private static void ReplaceDishReturnTextures()
         {
-            int replaced = 0;
-
-            foreach (GameObject go in Resources.FindObjectsOfTypeAll<GameObject>())
-            {
-                string lowerName = go.name.ToLower();
-
-                bool isDishReturn =
-                    lowerName.Contains("dish") ||
-                    lowerName.Contains("plate_return");
-
-                if (!isDishReturn)
-                    continue;
-
-                Renderer[] renderers = go.GetComponentsInChildren<Renderer>(true);
-
-                foreach (Renderer rend in renderers)
-                {
-                    if (rend.sharedMaterial == null)
-                        continue;
-
-                    if (rend.sharedMaterial.name.Contains("_CustomMaterial"))
-                        continue;
-
-                    Material newMat = new Material(rend.sharedMaterial);
-                    newMat.name = go.name + "_CustomMaterial";
-
-                    ApplyTextureToMaterial(newMat, dishReturnTexture);
-
-                    rend.sharedMaterial = newMat;
-                    replaced++;
-                }
-            }
-
-            logger.LogInfo("Dish returns updated: " + replaced);
+            ReplaceByMaterialName("plate_return", dishReturnTexture, "Dish returns");
         }
 
         private static void ReplaceFloorTextures()
@@ -302,6 +202,26 @@ namespace OC2TextureLoad
         private static void ReplaceSinkTextures()
         {
             ReplaceByMaterialName("sink", sinkTexture, "Sinks");
+        }
+
+        private static void ReplaceBurnerTextures()
+        {
+            ReplaceByMaterialName("cooker", burnerTexture, "Burners");
+        }
+
+        private static void ReplaceBinTextures()
+        {
+            ReplaceByMaterialName("bin", binTexture, "Bins");
+        }
+
+        private static void ReplaceDeepFryerTextures()
+        {
+            ReplaceByMaterialName("fryer", deepFryerTexture, "Deep Fryers");
+        }
+
+        private static void ReplaceMixerTopTextures()
+        {
+            ReplaceByMaterialName("magic_tabletop", mixerTopTexture, "Mixer Tops");
         }
 
         private static void ReplaceByMaterialName(string materialNameContains, Texture2D texture, string label)
