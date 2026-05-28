@@ -85,8 +85,6 @@ namespace OC2TextureLoad
             texPath = Path.Combine(texPath, folderName);
             texPath = Path.Combine(texPath, fileName);
 
-            logger.LogInfo("Looking for texture at: " + texPath);
-
             if (!File.Exists(texPath))
             {
                 logger.LogError("Texture file missing: " + texPath);
@@ -110,8 +108,6 @@ namespace OC2TextureLoad
                 texture.filterMode = FilterMode.Bilinear;
                 texture.wrapMode = TextureWrapMode.Repeat;
                 texture.Apply(true);
-
-                logger.LogInfo("Texture loaded successfully: " + textureName + " " + texture.width + "x" + texture.height);
 
                 return texture;
             }
@@ -254,8 +250,6 @@ namespace OC2TextureLoad
                     replaced++;
                 }
             }
-
-            logger.LogInfo(label + " updated: " + replaced);
         }
 
         private static void ApplyTextureToMaterial(Material mat, Texture2D texture)
